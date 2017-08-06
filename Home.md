@@ -2,8 +2,9 @@ Welcome to the greenpack wiki!
 =======
 ### this wiki
 
-This wiki is a direct translation of the tinylib/msgp wiki, for the purposes of providing
-`greenpack` documentation should that wiki [https://github.com/tinylib/msgp/wiki] become unavailable.
+This wiki is a direct descendant from the terrific tinylib/msgp wiki by Philip Hofer. A
+copy was made for the purposes of providing `greenpack` documentation should that
+wiki [https://github.com/tinylib/msgp/wiki] happen to be unavailable.
 
 ### [Getting Started Guide](https://github.com/glycerine/greenpack/wiki/Getting-Started)
 
