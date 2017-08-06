@@ -1,0 +1,3 @@
+- [Godoc](https://godoc.org/github.com/glycerine/greenpack/msgp)
+- [MessagePack Website](https://msgpack.org)
+- [MessagePack Spec](https://github.com/msgpack/msgpack/blob/master/spec.md)
