@@ -2,24 +2,27 @@ NOTE: This document is still being developed. See issue #78. If you have questio
 
 ## Installation
 
-You can download and install `msgp` using the standard `go` toolchain.
+You can download and install `msgp` using the standard `go` toolchain, and `make`.
+
 ```
-$ go get -u -t github.com/glycerine/greenpack
+$ go get -d -t github.com/glycerine/greenpack
+$ cd $GOPATH/src/github.com/glycerine/greenpack
+$ make install
 ```
 
 ## Serialization Strategy: Tool + Library
 
-`msgp` has two parts: a tool that generates code, and a library that is used *by* the generated code.
+`greenpack` has two parts: a tool that generates code, and a library that is used *by* the generated code.
 
-The primary difference between `msgp` and other serialization libraries for Go (such as those found in the standard library) is that `msgp` doesn't perform runtime reflection. Instead, the `msgp` tool reads `.go` source files and generates code that binds methods to your existing type declarations.
+The primary difference between `greenpack` and other serialization libraries for Go (such as those found in the standard library) is that `greenpack` doesn't perform runtime reflection. Instead, the `greenpack` tool reads `.go` source files and generates code that binds methods to your existing type declarations.
 
 ## Hello World
 
 First, create a new directory in your `GOPATH`, and create `main.go`.
 
 ```
-$ mkdir -p $GOPATH/src/msgp-demo
-$ cd $GOPATH/src/msgp-demo
+$ mkdir -p $GOPATH/src/greenpack-demo
+$ cd $GOPATH/src/greenpack-demo
 $ touch main.go
 ```
 
@@ -32,7 +35,7 @@ import (
     "fmt"
 )
 
-//go:generate msgp
+//go:generate greenpack
 
 type Foo struct {
     Bar string  `msg:"bar"`
@@ -44,7 +47,7 @@ func main() {
 }
 ```
 
-(You can verify that this builds and runs with `$ go build && ./msgp-demo`.)
+(You can verify that this builds and runs with `$ go build && ./greenpack-demo`.)
 
 Now let's bind some methods to `Foo` by running `go generate`:
 
@@ -67,23 +70,23 @@ BenchmarkAppendMsgFoo-8 	30000000	        41.4 ns/op	 458.43 MB/s	       0 B/op	
 BenchmarkUnmarshalFoo-8 	20000000	        94.7 ns/op	 200.57 MB/s	       0 B/op	       0 allocs/op
 BenchmarkEncodeFoo-8    	20000000	        57.2 ns/op	 332.15 MB/s	       0 B/op	       0 allocs/op
 BenchmarkDecodeFoo-8    	10000000	       135 ns/op	 140.50 MB/s	       0 B/op	       0 allocs/op
-ok  	msgp-demo	9.712s
+ok  	greenpack-demo	9.712s
 ```
 
 Let's break down what happened here:
 
-- `go generate` scanned each file in `msgp-demo` for a `go:generate` directive.
-- `//go:generate msgp` was found in main.go, which caused `$GOFILE` to be set to `main.go`
-- `msgp` was invoked by `go generate`, and it parsed `$GOFILE` and extracted type declarations.
-- `msgp` created `main_gen.go`, which contains all of the generated methods, and `main_gen_test.go`, which has tests and benchmarks for each generated method.
+- `go generate` scanned each file in `greenpack-demo` for a `go:generate` directive.
+- `//go:generate greenpack` was found in main.go, which caused `$GOFILE` to be set to `main.go`
+- `greenpack` was invoked by `go generate`, and it parsed `$GOFILE` and extracted type declarations.
+- `greenpack` created `main_gen.go`, which contains all of the generated methods, and `main_gen_test.go`, which has tests and benchmarks for each generated method.
 
-The key takeaway here is that `msgp` works on a *per-file*, not a *per-package* basis. (You can, however, invoke the code generator on an entire directory at once by passing a directory path using the `-file` flag.)
+The key takeaway here is that `greenpack` works on a *per-file*, not a *per-package* basis. (You can, however, invoke the code generator on an entire directory at once by passing a directory path using the `-file` flag.)
 
-There are a couple reasons why we designed `msgp` to operate on files rather than on go packages:
+There are a couple reasons why we designed `greenpack` to operate on files rather than on go packages:
  - Integration with build tools like `make` is dead simple.
- - Reading one file is much faster than reading a whole directory. The `msgp` tool itself typically runs in less time than the `go generate` tool takes just to find the directive.
+ - Reading one file is much faster than reading a whole directory. The `greenpack` tool itself typically runs in less time than the `go generate` tool takes just to find the directive.
 
- Our suggestion is that users put types requiring code generation in their own file (say, `wiretypes.go`), and put `//go:generate msgp` at the top. However, other workflows are possible.
+ Our suggestion is that users put types requiring code generation in their own file (say, `wiretypes.go`), and put `//go:generate greenpack` at the top. However, other workflows are possible.
 
 Let's look at the generated code in `main_gen.go`:
 
@@ -92,7 +95,7 @@ Let's look at the generated code in `main_gen.go`:
 package main
 
 // NOTE: THIS FILE WAS PRODUCED BY THE
-// MSGP CODE GENERATION TOOL (github.com/glycerine/greenpack)
+// GREENPACK CODE GENERATION TOOL (github.com/glycerine/greenpack)
 // DO NOT EDIT
 
 import (
